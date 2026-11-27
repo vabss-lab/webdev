@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Dev 101 — Classes & Projects</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 28px 16px 48px;
+            color: #111827;
+            background-color: #ffffff;
+        }
+
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 4px;
+        }
+
+        .summary {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .filter-input {
+            width: 260px;
+            max-width: 100%;
+            padding: 8px 10px;
+            font-size: 0.92rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .filter-input:focus {
+            border-color: #2563eb;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 14px;
+            background-color: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .folder-path {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+            color: #6b7280;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+
+        .open-link {
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            text-decoration: none;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+            background-color: #eff6ff;
+            padding: 4px 9px;
+            border-radius: 5px;
+        }
+
+        .open-link:hover {
+            background-color: #dbeafe;
+        }
+
+        .projects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .project-link {
+            font-size: 0.85rem;
+            text-decoration: none;
+            color: #111827;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 4px 8px;
+            border-radius: 5px;
+        }
+
+        .project-link:hover {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .file-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .file-link {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.84rem;
+            color: #374151;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .file-link:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .empty-msg {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <header>
+            <div>
+                <h1>Web Dev 101</h1>
+                <p id="summary" class="summary">Loading folders...</p>
+            </div>
+            <input
+                type="search"
+                id="filter-input"
+                class="filter-input"
+                placeholder="Filter classes or files..."
+                aria-label="Filter classes or files"
+            />
+        </header>
+
+        <section id="directory-grid" class="grid" aria-label="Classes and projects"></section>
+    </main>
+
+    <script src="./manifest.js"></script>
+    <script>
+        const DEFAULT_GITHUB = { owner: 'vabss-lab', repo: 'webdev', branch: 'main' };
+        const IGNORED_PREFIXES = ['.git/', '.vscode/', 'node_modules/'];
+        const IGNORED_ROOT_FILES = new Set(['index.html', 'manifest.js', 'server.mjs', '.gitignore']);
+
+        const gridEl = document.querySelector('#directory-grid');
+        const summaryEl = document.querySelector('#summary');
+        const filterInput = document.querySelector('#filter-input');
+
+        let currentFiles = Array.isArray(window.REPO_FILES) ? window.REPO_FILES : [];
+        let currentSource = 'manifest';
+
+        function isIgnoredPath(filePath) {
+            if (!filePath || IGNORED_ROOT_FILES.has(filePath)) {
+                return true;
+            }
+            return IGNORED_PREFIXES.some((prefix) => filePath.startsWith(prefix));
+        }
+
+        function toSafeHref(relativePath) {
+            const segments = relativePath.split('/').map(encodeURIComponent);
+            return `./${segments.join('/')}`;
+        }
+
+        function formatFolderTitle(folderName) {
+            if (folderName === '.') {
+                return 'Root Files';
+            }
+
+            const classMatch = folderName.match(/^class_(\d+)_(.+)$/i);
+            if (classMatch) {
+                const label = classMatch[2].replace(/[_-]+/g, ' ');
+                return `Class ${classMatch[1]} — ${label}`;
+            }
+
+            return folderName
+                .replace(/[_-]+/g, ' ')
+                .replace(/\b\w/g, (char) => char.toUpperCase());
+        }
+
+        function groupFiles(files) {
+            const groups = new Map();
+
+            for (const filePath of files) {
+                if (isIgnoredPath(filePath)) {
+                    continue;
+                }
+                const slashIndex = filePath.indexOf('/');
+                const folder = slashIndex === -1 ? '.' : filePath.slice(0, slashIndex);
+                const innerPath = slashIndex === -1 ? filePath : filePath.slice(slashIndex + 1);
+
+                if (!groups.has(folder)) {
+                    groups.set(folder, []);
+                }
+                groups.get(folder).push(innerPath);
+            }
+
+            return [...groups.entries()]
+                .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+                .map(([folder, innerFiles]) => {
+                    const sortedFiles = [...innerFiles].sort((a, b) =>
+                        a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+                    );
+                    const hasEntryIndex = sortedFiles.includes('index.html');
+                    const subProjects = sortedFiles
+                        .filter((file) => file.includes('/') && file.endsWith('/index.html'))
+                        .map((file) => ({
+                            name: file.slice(0, -'/index.html'.length),
+                            href: toSafeHref(folder === '.' ? file : `${folder}/${file}`)
+                        }));
+
+                    return {
+                        folder,
+                        title: formatFolderTitle(folder),
+                        entryHref: hasEntryIndex
+                            ? toSafeHref(folder === '.' ? 'index.html' : `${folder}/index.html`)
+                            : null,
+                        subProjects,
+                        files: sortedFiles
+                    };
+                });
+        }
+
+        function renderDirectory() {
+            const query = filterInput.value.trim().toLowerCase();
+            const groups = groupFiles(currentFiles);
+
+            const filteredGroups = groups
+                .map((group) => {
+                    if (!query) {
+                        return group;
+                    }
+
+                    const matchesFolder =
+                        group.folder.toLowerCase().includes(query) ||
+                        group.title.toLowerCase().includes(query);
+                    if (matchesFolder) {
+                        return group;
+                    }
+
+                    const matchingFiles = group.files.filter((file) =>
+                        file.toLowerCase().includes(query)
+                    );
+                    if (matchingFiles.length === 0) {
+                        return null;
+                    }
+
+                    return {
+                        ...group,
+                        subProjects: group.subProjects.filter((project) =>
+                            project.name.toLowerCase().includes(query)
+                        ),
+                        files: matchingFiles
+                    };
+                })
+                .filter(Boolean);
+
+            const totalFiles = groups.reduce((sum, group) => sum + group.files.length, 0);
+            summaryEl.textContent = `${groups.length} folders · ${totalFiles} files · ${currentSource}`;
+
+            gridEl.innerHTML = '';
+
+            if (filteredGroups.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'empty-msg';
+                empty.textContent = 'No matching folders or files.';
+                gridEl.appendChild(empty);
+                return;
+            }
+
+            for (const group of filteredGroups) {
+                const card = document.createElement('article');
+                card.className = 'card';
+
+                const header = document.createElement('div');
+                header.className = 'card-header';
+
+                const titleWrap = document.createElement('div');
+                const title = document.createElement('h2');
+                title.className = 'card-title';
+                title.textContent = group.title;
+
+                const folderPath = document.createElement('div');
+                folderPath.className = 'folder-path';
+                folderPath.textContent = group.folder === '.' ? '/' : `${group.folder}/`;
+
+                titleWrap.append(title, folderPath);
+                header.appendChild(titleWrap);
+
+                if (group.entryHref) {
+                    const openLink = document.createElement('a');
+                    openLink.className = 'open-link';
+                    openLink.href = group.entryHref;
+                    openLink.textContent = 'Open →';
+                    header.appendChild(openLink);
+                }
+
+                card.appendChild(header);
+
+                if (group.subProjects.length > 0) {
+                    const projectRow = document.createElement('div');
+                    projectRow.className = 'projects';
+                    for (const project of group.subProjects) {
+                        const link = document.createElement('a');
+                        link.className = 'project-link';
+                        link.href = project.href;
+                        link.textContent = `${project.name} →`;
+                        projectRow.appendChild(link);
+                    }
+                    card.appendChild(projectRow);
+                }
+
+                const list = document.createElement('ul');
+                list.className = 'file-list';
+                for (const file of group.files) {
+                    const li = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.className = 'file-link';
+                    link.href = toSafeHref(group.folder === '.' ? file : `${group.folder}/${file}`);
+                    link.textContent = file;
+                    li.appendChild(link);
+                    list.appendChild(li);
+                }
+                card.appendChild(list);
+
+                gridEl.appendChild(card);
+            }
+        }
+
+        function detectGitHubRepo() {
+            const host = window.location.hostname;
+            if (host.endsWith('.github.io')) {
+                const owner = host.slice(0, -'.github.io'.length);
+                const repo = window.location.pathname.split('/').filter(Boolean)[0] || DEFAULT_GITHUB.repo;
+                return { owner, repo, branch: DEFAULT_GITHUB.branch };
+            }
+            return DEFAULT_GITHUB;
+        }
+
+        async function fetchLocalLiveTree() {
+            const response = await fetch('./api/tree', { cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            if (!Array.isArray(data.files)) {
+                throw new Error('Invalid local tree payload');
+            }
+            return data.files;
+        }
+
+        async function fetchGitHubTree() {
+            const { owner, repo, branch } = detectGitHubRepo();
+            const url = `https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`;
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error(`GitHub API ${response.status}`);
+            }
+            const data = await response.json();
+            if (!Array.isArray(data.tree)) {
+                throw new Error('Invalid GitHub tree payload');
+            }
+            return data.tree
+                .filter((entry) => entry.type === 'blob')
+                .map((entry) => entry.path);
+        }
+
+        async function refreshFiles() {
+            if (window.location.protocol === 'file:') {
+                return;
+            }
+
+            const isLocal =
+                window.location.hostname === 'localhost' ||
+                window.location.hostname === '127.0.0.1';
+
+            if (isLocal) {
+                try {
+                    currentFiles = await fetchLocalLiveTree();
+                    currentSource = 'local live';
+                    renderDirectory();
+                    return;
+                } catch {
+                    // Not running server.mjs; keep manifest.js (or try GitHub if manifest is empty).
+                    if (currentFiles.length > 0) {
+                        return;
+                    }
+                }
+            }
+
+            try {
+                currentFiles = await fetchGitHubTree();
+                currentSource = 'GitHub live';
+                renderDirectory();
+            } catch {
+                // Keep manifest.js fallback when offline or rate-limited.
+            }
+        }
+
+        filterInput.addEventListener('input', renderDirectory);
+
+        renderDirectory();
+        refreshFiles();
+    </script>
+</body>
+
+</html>
