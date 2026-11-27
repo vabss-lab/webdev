@@ -1,39 +1,49 @@
-let allLetters = document.querySelectorAll('.letter');
-let inputField = document.querySelector('#input-field');
+const PROMPT_TEXT = 'Welcome to Type Master! Practice typing fast and accurately.';
 
-// allLetters[3].classList.add('current');
-// console.log(allLetters[3]);
-// console.log(allLetters);
+const promptDisplay = document.querySelector('#prompt-display');
+const inputField = document.querySelector('#input-field');
+const restartBtn = document.querySelector('#restart-btn');
 
-// document.addEventListener('keydown', function(event) {});
+let allLetters = [];
 
-// document.addEventListener('keyup', function(event) {});
+function initPrompt() {
+    promptDisplay.innerHTML = '';
 
-// document.addEventListener('keypress', function(event) {
-//     console.log(event.key);
-// });
-
-
-function updateLetterDetails(input) {
-    let nextLetterIndex = input.length;
-    let previousLetterIndex = nextLetterIndex - 1;
-    allLetters[previousLetterIndex].classList.remove('current');    
-    allLetters[nextLetterIndex].classList.add('current');
-
-    // console.log(input);
-    console.log(allLetters[previousLetterIndex]);
-    console.log(input[previousLetterIndex]);
-
-    if(input[previousLetterIndex] === allLetters[previousLetterIndex].textContent) {
-        allLetters[previousLetterIndex].classList.add('correct');
+    for (const char of PROMPT_TEXT) {
+        const span = document.createElement('span');
+        span.className = 'letter';
+        span.textContent = char;
+        promptDisplay.appendChild(span);
     }
-    else {
-        allLetters[previousLetterIndex].classList.add('incorrect');
+
+    allLetters = promptDisplay.querySelectorAll('.letter');
+    if (allLetters.length > 0) {
+        allLetters[0].classList.add('current');
     }
+
+    inputField.value = '';
+    inputField.maxLength = PROMPT_TEXT.length;
+    inputField.focus();
 }
 
-inputField.addEventListener('input', function() {
-    const inputValue = inputField.value;
-    // console.log(inputValue);
-    updateLetterDetails(inputValue);
+function updateLetters(inputValue) {
+    // Re-sync every span from the current input so backspace and paste stay consistent.
+    allLetters.forEach((letter, index) => {
+        letter.classList.remove('correct', 'incorrect', 'current');
+
+        if (index < inputValue.length) {
+            const isMatch = inputValue[index] === letter.textContent;
+            letter.classList.add(isMatch ? 'correct' : 'incorrect');
+        } else if (index === inputValue.length) {
+            letter.classList.add('current');
+        }
+    });
+}
+
+inputField.addEventListener('input', () => {
+    updateLetters(inputField.value);
 });
+
+restartBtn.addEventListener('click', initPrompt);
+
+initPrompt();

@@ -1,29 +1,40 @@
-let allElements = document.querySelectorAll('.product');
-let selector = document.querySelector('.product-selector');
+const allProducts = document.querySelectorAll('.product');
+const selector = document.querySelector('.product-selector');
+const searchInput = document.querySelector('#search-input');
+const emptyMsg = document.querySelector('#empty-msg');
 
+function filterProducts() {
+    const selectedCategory = selector.value;
+    const searchText = searchInput.value.trim().toLowerCase();
+    let anyVisible = false;
 
-// console.log(allElements);
+    allProducts.forEach((productSection) => {
+        const matchesCategory = selectedCategory === 'all' || productSection.id === selectedCategory;
 
-function updateProductDetails(filter) {
-    allElements.forEach((element) => {
+        if (!matchesCategory) {
+            productSection.style.display = 'none';
+            return;
+        }
 
-        // console.log(element.id);
-        if (filter === 'all'){
-            element.style.display = 'block';
+        const items = productSection.querySelectorAll('p');
+        let hasVisibleItem = false;
+
+        items.forEach((item) => {
+            const matchesSearch = item.textContent.toLowerCase().includes(searchText);
+            item.style.display = matchesSearch ? 'block' : 'none';
+            if (matchesSearch) {
+                hasVisibleItem = true;
+            }
+        });
+
+        productSection.style.display = hasVisibleItem ? 'flex' : 'none';
+        if (hasVisibleItem) {
+            anyVisible = true;
         }
-        else if(filter === "vegetables"){
-            element.style.display = element.id === 'vegetables' ? 'block' : 'none';
-        }
-        else if(filter === "fruits"){
-            element.style.display = element.id === 'fruits' ? 'block' : 'none';
-        }
-        else if(filter === "grains"){
-            element.style.display = element.id === 'grains' ? 'block' : 'none';
-        }
-    })
+    });
+
+    emptyMsg.style.display = anyVisible ? 'none' : 'block';
 }
-// console.log(selector);
-selector.addEventListener('change', function() {
-    const selectedFilter = selector.value;
-    updateProductDetails(selectedFilter);
-});
+
+selector.addEventListener('change', filterProducts);
+searchInput.addEventListener('input', filterProducts);

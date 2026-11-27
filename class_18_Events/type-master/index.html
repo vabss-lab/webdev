@@ -4,55 +4,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>type master</title>
-
+    <title>Type Master</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 32px 20px;
+            color: #111827;
         }
 
-        .heading {
-            font-size: 24px;
-            margin-bottom: 20px;
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
         }
 
-        #input-field {
-            margin-top: 20px;
-            padding: 10px;
-            font-size: 16px;
+        h1 {
+            font-size: 1.4rem;
+            margin: 0 0 16px;
+        }
+
+        .prompt {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.2rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 14px;
+            user-select: none;
         }
 
         .correct {
-            color: green;
+            color: #15803d;
         }
 
         .incorrect {
-            color: red;
+            color: #b91c1c;
+            background-color: #fee2e2;
         }
 
         .current {
             text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        #input-field {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            font-size: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #f3f4f6;
         }
     </style>
 </head>
 
 <body>
-    <h1>Type Master</h1>
+    <main class="container">
+        <h1>Type Master</h1>
 
-    <div>
-        <span class="current letter">W</span>
-        <span class="letter">e</span>
-        <span class="letter">l</span>
-        <span class="letter">c</span>
-        <span class="letter">o</span>
-        <span class="letter">m</span>
-        <span class="letter">e</span>
-    </div>
+        <div id="prompt-display" class="prompt"></div>
 
-    <input type="text" id="input-field" placeholder="Type here..." />
+        <input
+            type="text"
+            id="input-field"
+            placeholder="Type here..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Typing input"
+        />
 
-    <script src="script.js"></script>
+        <button type="button" id="restart-btn">Restart</button>
+    </main>
+
+    <script src="./script.js"></script>
 </body>
 
 </html>

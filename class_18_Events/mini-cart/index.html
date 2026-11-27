@@ -6,12 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniCart</title>
     <style>
-
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
             display: flex;
             flex-direction: column;
+            gap: 10px;
+        }
+
+        .heading {
+            margin: 0 0 4px;
+        }
+
+        .search-input,
+        .product-selector {
+            width: 220px;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            font-size: 14px;
         }
 
         .product {
@@ -20,14 +32,21 @@
             background-color: #f0f0f0;
             color: #333;
             padding: 10px;
-            margin: 10px 0;
             width: 200px;
+        }
+
+        .empty-msg {
+            display: none;
+            color: #666;
+            margin: 6px 0;
         }
     </style>
 </head>
 
 <body>
     <h1 class="heading">Mini Cart</h1>
+
+    <input type="search" id="search-input" class="search-input" placeholder="Search products..." />
 
     <select class="product-selector" id="products">
         <option value="all">Select all product</option>
@@ -56,6 +75,8 @@
         <p class="grain">Wheat</p>
         <p class="grain">Barley</p>
     </div>
+
+    <p id="empty-msg" class="empty-msg">No products found.</p>
 
     <script src="./script.js"></script>
 </body>
